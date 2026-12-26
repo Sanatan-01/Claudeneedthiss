@@ -1,0 +1,6 @@
+{
+  "name": "Sanatan Puja Samagri Bhandar",
+  "description": "Online puja-samagri e-commerce store with loyalty points and admin dashboard for Sanatan Puja Samagri Bhandar in Bhumahi, Nepal.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

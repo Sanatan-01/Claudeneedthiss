@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "devotees": {
+      "title": "Devotee",
+      "description": "Registered devotee profile and loyalty account",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "points": { "type": "number" },
+        "totalSpending": { "type": "number" },
+        "role": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "points", "totalSpending"]
+    },
+    "products": {
+      "title": "Product",
+      "description": "Puja samagri catalog item",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 150 },
+        "price": { "type": "number" },
+        "category": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "emoji": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price", "category"]
+    },
+    "purchases": {
+      "title": "Purchase",
+      "description": "Store purchase record awarding loyalty points",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "devoteeName": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "pointsEarned": { "type": "number" },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "pointsEarned"]
+    },
+    "redemptions": {
+      "title": "Redemption",
+      "description": "Devotee point redemption record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "devoteeName": { "type": "string", "maxLength": 100 },
+        "points": { "type": "number" },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "points"]
+    },
+    "orders": {
+      "title": "Order",
+      "description": "Customer delivery order",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "deliveryAddress": { "type": "string", "maxLength": 300 },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "customerName", "deliveryAddress", "totalAmount", "status"]
+    },
+    "admins": {
+      "title": "Admin",
+      "description": "Designated administrator profile",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "maxLength": 50 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/devotees/{userId}": {
+      "schema": { "$ref": "#/entities/devotees" },
+      "description": "Devotee profiles with accumulated Sanatan Points and spending history"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/products" },
+      "description": "Store items and puja samagri catalog"
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/purchases" },
+      "description": "In-store and verified purchase records"
+    },
+    "/redemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/redemptions" },
+      "description": "Devotee rewards and gift redemptions"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/orders" },
+      "description": "Customer delivery and WhatsApp orders"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/admins" },
+      "description": "Designated administrator access records"
+    }
+  }
+}

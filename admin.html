@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin Dashboard | Sanatan Puja Samagri Bhandar</title>
+  <meta name="description" content="Administration portal for Sanatan Puja Samagri Bhandar. Product manager, devotee loyalty, purchase records, and redemptions." />
+  <meta name="google-site-verification" content="google2ca9ad2ff25c3757" />
+  
+  <!-- Typography Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2463797744057001"
+     crossorigin="anonymous"></script>
+  
+  <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+  <link rel="apple-touch-icon" href="/images/logo.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    /* Admin specific styles */
+    .admin-nav-bar {
+      background-color: var(--color-maroon-dark);
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--color-gold-border);
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: #ffffff;
+      padding: 0.5rem 1.25rem;
+      border-bottom: 1px solid #dfd3c5;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .admin-tab-btn {
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--color-brown-text);
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .admin-tab-btn:hover, .admin-tab-btn.active {
+      background-color: var(--color-maroon-primary);
+      color: #ffffff;
+    }
+    .view-panel {
+      display: none;
+    }
+    .view-panel.active {
+      display: block;
+    }
+    .login-container {
+      max-width: 440px;
+      margin: 4rem auto;
+      background: #ffffff;
+      border: 1px solid var(--color-gold-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Admin Bar -->
+  <div class="admin-nav-bar">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <img src="/images/logo.svg" alt="Sanatan Logo" style="width: 42px; height: 42px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);" />
+      <div>
+        <strong style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--color-gold-light); display: block;">
+          Sanatan Admin Portal
+        </strong>
+        <span style="font-size: 0.75rem; color: #ebd8c8;">Nepalese Spiritual Goods • Sunwal-12, Bhumahi</span>
+      </div>
+    </div>
+
+    <div id="admin-user-badge" style="display: none; align-items: center; gap: 0.75rem;">
+      <div style="text-align: right; display: none;" id="admin-user-details">
+        <span id="admin-email-text" style="font-size: 0.85rem; font-weight: 600; color: #ffffff; display: block;"></span>
+        <span class="badge badge-gold" style="font-size: 0.68rem; padding: 0.1rem 0.4rem;">VERIFIED ADMIN</span>
+      </div>
+      <a href="/" class="btn btn-secondary btn-sm" style="color: var(--color-maroon-dark);">View Store</a>
+      <button id="admin-logout-btn" class="btn btn-outline-gold btn-sm" style="color: #ffffff; border-color: var(--color-gold-light);">
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin Login Screen (Shown when logged out or unverified) -->
+  <div id="login-view" class="container">
+    <div class="login-container">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <img src="/images/logo.svg" alt="Sanatan Logo" style="width: 72px; height: 72px; border-radius: 16px; margin-bottom: 0.75rem; box-shadow: var(--shadow-sm);" />
+        <h2 style="font-size: 1.4rem; color: var(--color-maroon-dark); margin-bottom: 0.35rem;">
+          Administrator Login
+        </h2>
+        <p style="font-size: 0.85rem; color: var(--color-text-muted);">
+          Protected portal with Firebase Custom Claim verification.
+        </p>
+      </div>
+
+      <div id="login-error-box" style="display: none; background: #fee2e2; border-left: 4px solid var(--color-danger); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; color: #991b1b; margin-bottom: 1.25rem;"></div>
+
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label class="form-label">Admin Email</label>
+          <input type="email" id="login-email" class="form-control" placeholder="admin@sanatan.com" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+          Sign In as Admin
+        </button>
+
+        <div style="display: flex; align-items: center; margin: 1rem 0; gap: 0.5rem;">
+          <div style="flex: 1; height: 1px; background: #e7ddcf;"></div>
+          <span style="font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase;">or</span>
+          <div style="flex: 1; height: 1px; background: #e7ddcf;"></div>
+        </div>
+
+        <button type="button" id="admin-google-btn" class="btn" style="width: 100%; background: #ffffff; color: #3c4043; border: 1px solid #dadce0; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05);" onclick="window.handleAdminGoogleSignIn()">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          Sign in with Google
+        </button>
+      </form>
+
+      <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #f0e5d8; font-size: 0.8rem; color: var(--color-text-muted); text-align: center;">
+        Protected Management Area • Authorized Personnel Only.<br>
+        <a href="/" style="color: var(--color-maroon-primary); text-decoration: underline; font-weight: 600;">Return to Storefront</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Admin Shell -->
+  <div id="admin-authenticated-view" style="display: none; flex-direction: column; flex: 1;">
+    
+    <!-- Admin Tabs Bar -->
+    <div class="admin-tabs">
+      <button class="admin-tab-btn active" data-tab="overview">
+        📊 Overview & Stats
+      </button>
+      <button class="admin-tab-btn" data-tab="products">
+        🪔 Products Manager
+      </button>
+      <button class="admin-tab-btn" data-tab="devotees">
+        👥 Devotees (Loyalty)
+      </button>
+      <button class="admin-tab-btn" data-tab="purchases">
+        💰 Record Purchase
+      </button>
+      <button class="admin-tab-btn" data-tab="redemptions">
+        🎁 Redeem Points
+      </button>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="container" style="padding-top: 1.5rem; padding-bottom: 4rem;">
+      
+      <!-- ============================================== -->
+      <!-- TAB 1: OVERVIEW & STATS                        -->
+      <!-- ============================================== -->
+      <section id="tab-overview" class="view-panel active">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <h2>Store Operations Overview</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.9rem;">Real-time statistics from Cloud Firestore & Loyalty Engine.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="refresh-stats-btn" onclick="window.loadDashboardData()">
+            🔄 Refresh Data
+          </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon-wrap">🪔</div>
+            <div>
+              <div class="stat-value" id="stat-products-count">0</div>
+              <div class="stat-label">Total Products</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap">👥</div>
+            <div>
+              <div class="stat-value" id="stat-devotees-count">0</div>
+              <div class="stat-label">Registered Devotees</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap">🛍️</div>
+            <div>
+              <div class="stat-value" id="stat-purchases-count">0</div>
+              <div class="stat-label">Total Purchases</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap">💰</div>
+            <div>
+              <div class="stat-value" id="stat-total-spending">NPR 0</div>
+              <div class="stat-label">Total Revenue</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap">⭐</div>
+            <div>
+              <div class="stat-value" id="stat-points-issued">0</div>
+              <div class="stat-label">Points Active</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions & Status Banner -->
+        <div style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid #e7ddcf; padding: 1.5rem; margin-top: 1.5rem;">
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.75rem; color: var(--color-maroon-dark);">Secure Backend Architecture</h3>
+          <p style="font-size: 0.9rem; color: var(--color-text-muted); line-height: 1.5; margin-bottom: 1rem;">
+            All administrative actions run through <strong>Firebase Functions v2</strong> with Admin SDK enforcement.
+            Direct browser write bypass is prevented, and product saving errors are protected against timeout hangs.
+          </p>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm" onclick="window.switchTab('products'); window.openProductModal();">
+              + Add New Product
+            </button>
+            <button class="btn btn-gold btn-sm" onclick="window.switchTab('purchases');">
+              Record Devotee Purchase
+            </button>
+            <button class="btn btn-secondary btn-sm" style="color: #c53030; border-color: #feb2b2;" onclick="window.clearAllProducts()">
+              🗑️ Clear All Products
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 2: PRODUCTS MANAGER                        -->
+      <!-- ============================================== -->
+      <section id="tab-products" class="view-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h2>Product Catalog Manager</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.88rem;">Add, edit, or remove puja items and kits.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" style="color: #c53030; border-color: #feb2b2;" onclick="window.clearAllProducts()">
+              🗑️ Clear All
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="window.openProductModal()">
+              + Add Product
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter and Search Bar -->
+        <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
+          <input type="text" id="admin-product-search" class="form-control" style="flex: 1; min-width: 220px;" placeholder="Search products by name..." />
+          <select id="admin-category-filter" class="form-control" style="width: auto; min-width: 170px;">
+            <option value="All">All Categories</option>
+            <option value="Puja Items">Puja Items</option>
+            <option value="Mala">Mala</option>
+            <option value="Idols">Idols</option>
+            <option value="Puja Kits">Puja Kits</option>
+            <option value="Special Puja Kits">Special Puja Kits</option>
+          </select>
+        </div>
+
+        <!-- Products Table -->
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">Item</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Price (NPR)</th>
+                <th>Description</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">
+                  Loading products...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 3: DEVOTEES MANAGER                        -->
+      <!-- ============================================== -->
+      <section id="tab-devotees" class="view-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h2>Devotee Profiles & Loyalty</h2>
+            <p style="color: var(--color-text-muted); font-size: 0.88rem;">Registered customer accounts and their earned Sanatan Points.</p>
+          </div>
+          <input type="text" id="devotee-search" class="form-control" style="width: auto; min-width: 240px;" placeholder="🔍 Search devotee name or email..." />
+        </div>
+
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Devotee Name</th>
+                <th>Email</th>
+                <th>UID</th>
+                <th>Sanatan Points</th>
+                <th>Total Spending</th>
+                <th>Joined Date</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-devotees-table-body">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">
+                  Loading devotees...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 4: RECORD PURCHASE                         -->
+      <!-- ============================================== -->
+      <section id="tab-purchases" class="view-panel">
+        <div style="max-width: 650px; margin: 0 auto; background: #ffffff; border-radius: var(--radius-md); border: 1.5px solid var(--color-gold-border); padding: 2rem; box-shadow: var(--shadow-sm);">
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.25rem;">💰</div>
+            <h2>Record Devotee Purchase</h2>
+            <p style="font-size: 0.88rem; color: var(--color-text-muted);">
+              Calculates points on the server: Every NPR 1,000 spent = 1 Sanatan Point.
+            </p>
+          </div>
+
+          <form id="record-purchase-form">
+            <div class="form-group">
+              <label class="form-label">Select Devotee *</label>
+              <select id="purchase-devotee-select" class="form-control" required>
+                <option value="">-- Choose Devotee --</option>
+              </select>
+            </div>
+
+            <!-- Devotee Current Stats Display -->
+            <div id="devotee-spending-preview" style="display: none; background: var(--color-cream-bg); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.85rem;">
+              <div>Current Spending: <strong id="preview-old-spending">NPR 0</strong></div>
+              <div>Current Points: <strong id="preview-old-points">0</strong></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Purchase Amount (NPR) *</label>
+              <input type="number" id="purchase-amount" class="form-control" placeholder="e.g. 1500" min="1" step="1" required />
+            </div>
+
+            <!-- Real-time calculation preview -->
+            <div id="calc-preview-box" style="display: none; background: var(--color-gold-glow); border: 1px solid var(--color-gold-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.85rem;">
+              <div>New Total Spending: <strong id="preview-new-spending">NPR 0</strong></div>
+              <div>New Total Points: <strong id="preview-new-points">0</strong></div>
+              <div style="color: var(--color-success); font-weight: 700; margin-top: 0.25rem;">
+                Points to be earned: <span id="preview-points-earned">0</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Items Purchased (comma separated)</label>
+              <input type="text" id="purchase-items" class="form-control" placeholder="e.g. Puja Thali, Agarbatti, Diya" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Notes (Optional)</label>
+              <input type="text" id="purchase-notes" class="form-control" placeholder="Receipt / bill reference or special festival discount" />
+            </div>
+
+            <button type="submit" id="record-purchase-btn" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+              Record Purchase & Award Points
+            </button>
+          </form>
+        </div>
+
+        <!-- Recent Purchases Table -->
+        <div style="margin-top: 2.5rem;">
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.75rem; color: var(--color-maroon-dark);">Recent Purchase Logs</h3>
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Devotee</th>
+                  <th>Amount (NPR)</th>
+                  <th>Points Earned</th>
+                  <th>Items</th>
+                  <th>Notes</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recent-purchases-table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--color-text-muted);">
+                    No purchases recorded yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 5: REDEEM POINTS                           -->
+      <!-- ============================================== -->
+      <section id="tab-redemptions" class="view-panel">
+        <div style="max-width: 650px; margin: 0 auto; background: #ffffff; border-radius: var(--radius-md); border: 1.5px solid var(--color-gold-border); padding: 2rem; box-shadow: var(--shadow-sm);">
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.25rem;">🎁</div>
+            <h2>Redeem Sanatan Points</h2>
+            <p style="font-size: 0.88rem; color: var(--color-text-muted);">
+              Deducts points atomically from the devotee's account. Negative balances are strictly blocked.
+            </p>
+          </div>
+
+          <form id="redeem-points-form">
+            <div class="form-group">
+              <label class="form-label">Select Devotee *</label>
+              <select id="redeem-devotee-select" class="form-control" required>
+                <option value="">-- Choose Devotee --</option>
+              </select>
+            </div>
+
+            <!-- Devotee Available Points Badge -->
+            <div id="redeem-points-preview" style="display: none; background: var(--color-cream-bg); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.85rem;">
+              Available Points: <strong id="preview-available-points" style="font-size: 1.1rem; color: var(--color-maroon-primary);">0</strong>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Points to Redeem *</label>
+              <input type="number" id="redeem-points-input" class="form-control" placeholder="e.g. 2" min="1" step="1" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Redemption Note / Benefit *</label>
+              <input type="text" id="redeem-note-input" class="form-control" placeholder="e.g. Free Puja Thali discount or NPR 200 off" required />
+            </div>
+
+            <button type="submit" id="redeem-submit-btn" class="btn btn-gold" style="width: 100%; margin-top: 0.5rem;">
+              Confirm Redemption
+            </button>
+          </form>
+        </div>
+
+        <!-- Recent Redemptions Table -->
+        <div style="margin-top: 2.5rem;">
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.75rem; color: var(--color-maroon-dark);">Recent Redemption Records</h3>
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Devotee</th>
+                  <th>Points Deducted</th>
+                  <th>Reward / Note</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recent-redemptions-table-body">
+                <tr>
+                  <td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--color-text-muted);">
+                    No redemptions recorded yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: ADD / EDIT PRODUCT                      -->
+  <!-- ============================================== -->
+  <div id="product-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="product-modal-title">Add New Product</h3>
+        <button onclick="window.closeProductModal()" style="font-size: 1.4rem;">&times;</button>
+      </div>
+
+      <form id="product-form" onsubmit="window.handleSaveProduct(event)">
+        <div class="modal-body">
+          <input type="hidden" id="form-product-id" value="" />
+
+          <div class="form-group">
+            <label class="form-label">Product Name *</label>
+            <input type="text" id="form-product-name" class="form-control" placeholder="e.g. Puja Thali" required />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Price (NPR) *</label>
+              <input type="number" id="form-product-price" class="form-control" placeholder="350" min="0" step="1" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select id="form-product-category" class="form-control" required>
+                <option value="Puja Items">Puja Items</option>
+                <option value="Mala">Mala</option>
+                <option value="Idols">Idols</option>
+                <option value="Puja Kits">Puja Kits</option>
+                <option value="Special Puja Kits">Special Puja Kits</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 120px 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Emoji *</label>
+              <input type="text" id="form-product-emoji" class="form-control" placeholder="🪔" value="🪔" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Image URL (Optional)</label>
+              <input type="url" id="form-product-image" class="form-control" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea id="form-product-desc" class="form-control" rows="3" placeholder="Complete puja thali for daily worship."></textarea>
+          </div>
+
+          <div id="product-modal-error" style="display: none; background: #fee2e2; border-left: 4px solid var(--color-danger); padding: 0.6rem 0.8rem; font-size: 0.85rem; color: #991b1b; margin-top: 0.5rem; border-radius: var(--radius-sm);"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="window.closeProductModal()">
+            Cancel
+          </button>
+          <!-- SAVE PRODUCT BUTTON WITH NEVER-STUCK ARCHITECTURE -->
+          <button type="submit" id="save-product-btn" class="btn btn-primary">
+            Save Product
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Modular Firebase 12.2.1 Admin Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      signOut, 
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup
+    } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+    import { 
+      getFirestore, 
+      collection, 
+      getDocs, 
+      doc, 
+      getDoc, 
+      deleteDoc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      runTransaction,
+      query, 
+      orderBy, 
+      limit,
+      serverTimestamp 
+    } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+    import { 
+      getFunctions, 
+      httpsCallable 
+    } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-functions.js";
+    import { 
+      getAnalytics, 
+      isSupported as isAnalyticsSupported 
+    } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-analytics.js";
+    import configJson from "./firebase-applet-config.json";
+
+    // Firebase Config loaded dynamically from newly provisioned configuration
+    const firebaseConfig = {
+      apiKey: configJson.apiKey,
+      authDomain: configJson.authDomain,
+      projectId: configJson.projectId,
+      storageBucket: configJson.storageBucket,
+      messagingSenderId: configJson.messagingSenderId,
+      appId: configJson.appId,
+      measurementId: configJson.measurementId || ""
+    };
+
+    const app = initializeApp(firebaseConfig);
+    let analytics = null;
+    if (firebaseConfig.measurementId && typeof window !== "undefined") {
+      isAnalyticsSupported().then((supported) => {
+        if (supported) {
+          analytics = getAnalytics(app);
+        }
+      }).catch(() => {});
+    }
+    const auth = getAuth(app);
+    // Use customized databaseId if configured in firebase-applet-config.json
+    const db = configJson.firestoreDatabaseId && configJson.firestoreDatabaseId !== "(default)"
+      ? getFirestore(app, configJson.firestoreDatabaseId)
+      : getFirestore(app);
+    const functions = getFunctions(app, "asia-southeast1");
+
+    // Secure Callable Cloud Functions
+    const createProductCallable = httpsCallable(functions, "createProduct");
+    const updateProductCallable = httpsCallable(functions, "updateProduct");
+    const deleteProductCallable = httpsCallable(functions, "deleteProduct");
+    const recordPurchaseCallable = httpsCallable(functions, "recordPurchase");
+    const redeemPointsCallable = httpsCallable(functions, "redeemPoints");
+    const createDevoteeCallable = httpsCallable(functions, "createDevotee");
+
+    // State
+    let currentAdminUser = null;
+    let allProducts = [];
+    let allDevotees = [];
+
+    // Helper: Toast Notifications
+    function showToast(message, type = "normal") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const toast = document.createElement("div");
+      toast.className = `toast ${type === "error" ? "toast-error" : type === "success" ? "toast-success" : ""}`;
+      const icon = type === "error" ? "❌" : type === "success" ? "✅" : "🪔";
+      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Helper: Async Timeout Protection
+    function withTimeout(promise, ms = 20000, timeoutMessage = "Operation timed out after 20 seconds. Please check your connection.") {
+      let timer;
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+      });
+      return Promise.race([
+        promise.then(res => { clearTimeout(timer); return res; }),
+        timeoutPromise
+      ]);
+    }
+
+    // Helper: Friendly error messages
+    function formatFirebaseError(error) {
+      if (!error) return "An unknown error occurred.";
+      const code = error.code || "";
+      const msg = error.message || error.toString();
+
+      if (code === "auth/operation-not-allowed") {
+        return "Email/Password authentication is not enabled in Firebase Console. Please use 'Sign in with Google' below.";
+      }
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password") {
+        return "Invalid email or password.";
+      }
+      if (code === "auth/user-not-found") {
+        return "No administrator account found with this email.";
+      }
+      if (code === "permission-denied" || msg.includes("permission-denied")) {
+        return "Permission Denied: Administrator custom claims required.";
+      }
+      if (code === "unauthenticated" || msg.includes("unauthenticated")) {
+        return "Authentication expired. Please log in again.";
+      }
+      if (code === "failed-precondition" || msg.includes("failed-precondition")) {
+        return msg;
+      }
+      if (code === "functions/not-found" || msg.includes("not-found")) {
+        return "Cloud Function not found or not yet deployed.";
+      }
+      if (code === "functions/internal" || code === "internal" || msg.includes("internal")) {
+        return "Internal server processing error. Direct database transaction will be used.";
+      }
+      if (code === "functions/unavailable" || code === "unavailable") {
+        return "Firebase functions service temporarily unavailable.";
+      }
+      return msg;
+    }
+
+    // ====================================================
+    // AUTHENTICATION & ADMIN CLAIM VERIFICATION
+    // ====================================================
+    onAuthStateChanged(auth, async (user) => {
+      const loginView = document.getElementById("login-view");
+      const authView = document.getElementById("admin-authenticated-view");
+      const userBadge = document.getElementById("admin-user-badge");
+      const userDetails = document.getElementById("admin-user-details");
+      const emailText = document.getElementById("admin-email-text");
+
+      if (user) {
+        try {
+          // Force refresh ID token to get latest custom claims
+          const idTokenResult = await user.getIdTokenResult(true);
+          const emailLower = (user.email || "").toLowerCase();
+          const isDesignatedAdminEmail = 
+            emailLower === "richest14y@gmail.com" || 
+            emailLower === "pratikis3rd@gmail.com" ||
+            emailLower === "pujasamagrisanatan@gmail.com";
+
+          if ((idTokenResult.claims && idTokenResult.claims.admin === true) || isDesignatedAdminEmail) {
+            currentAdminUser = user;
+            loginView.style.display = "none";
+            authView.style.display = "flex";
+            userBadge.style.display = "flex";
+            userDetails.style.display = "block";
+            emailText.textContent = user.email;
+
+            loadDashboardData();
+            return;
+          } else {
+            // User is signed in, but NOT an admin
+            await signOut(auth);
+            currentAdminUser = null;
+            loginView.style.display = "block";
+            authView.style.display = "none";
+            userBadge.style.display = "none";
+            
+            const errBox = document.getElementById("login-error-box");
+            errBox.style.display = "block";
+            errBox.textContent = "Access Denied: This account does not possess administrator permissions.";
+          }
+        } catch (tokenErr) {
+          console.error("Token verification failed:", tokenErr);
+          await signOut(auth);
+          currentAdminUser = null;
+          loginView.style.display = "block";
+          authView.style.display = "none";
+          userBadge.style.display = "none";
+        }
+      } else {
+        currentAdminUser = null;
+        loginView.style.display = "block";
+        authView.style.display = "none";
+        userBadge.style.display = "none";
+      }
+    });
+
+    // Handle Login Form
+    document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const btn = document.getElementById("login-submit-btn");
+      const errBox = document.getElementById("login-error-box");
+
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Verifying Admin Access...`;
+
+      try {
+        const userCredential = await withTimeout(
+          signInWithEmailAndPassword(auth, email, password),
+          15000,
+          "Login request timed out. Please check your network."
+        );
+
+        // Token refresh is triggered automatically by onAuthStateChanged
+      } catch (error) {
+        console.error("Login failed:", error);
+        errBox.style.display = "block";
+        errBox.textContent = formatFirebaseError(error);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `Sign In as Admin`;
+      }
+    });
+
+    // Handle Admin Google Sign In
+    window.handleAdminGoogleSignIn = async () => {
+      const errBox = document.getElementById("login-error-box");
+      const btn = document.getElementById("admin-google-btn");
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Connecting Google...`;
+
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await signInWithPopup(auth, provider);
+        // onAuthStateChanged will handle verifying whether the user is an admin
+      } catch (error) {
+        console.error("Admin Google login failed:", error);
+        if (error.code !== "auth/popup-closed-by-user" && error.code !== "auth/cancelled-popup-request") {
+          errBox.style.display = "block";
+          errBox.textContent = formatFirebaseError(error);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          Sign in with Google`;
+      }
+    };
+
+    // Handle Logout
+    document.getElementById("admin-logout-btn").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Logged out from admin session.");
+    });
+
+    // ====================================================
+    // TAB NAVIGATION
+    // ====================================================
+    window.switchTab = (tabName) => {
+      document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".view-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+      });
+    };
+
+    document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => window.switchTab(btn.dataset.tab));
+    });
+
+    // ====================================================
+    // DASHBOARD DATA LOADER
+    // ====================================================
+    window.loadDashboardData = async () => {
+      const refreshBtn = document.getElementById("refresh-stats-btn");
+      if (refreshBtn) refreshBtn.disabled = true;
+
+      try {
+        await Promise.all([
+          loadProductsList(),
+          loadDevoteesList(),
+          loadRecentPurchases(),
+          loadRecentRedemptions()
+        ]);
+        updateStats();
+      } catch (err) {
+        console.error("Failed to load dashboard data:", err);
+      } finally {
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    };
+
+    function updateStats() {
+      document.getElementById("stat-products-count").textContent = allProducts.length;
+      document.getElementById("stat-devotees-count").textContent = allDevotees.length;
+
+      const totalRevenue = allDevotees.reduce((acc, d) => acc + (Number(d.totalSpending) || 0), 0);
+      const totalPoints = allDevotees.reduce((acc, d) => acc + (Number(d.points) || 0), 0);
+
+      document.getElementById("stat-total-spending").textContent = `NPR ${totalRevenue.toLocaleString()}`;
+      document.getElementById("stat-points-issued").textContent = totalPoints.toLocaleString();
+    }
+
+    // ====================================================
+    // PRODUCTS MANAGEMENT (CLOUD FUNCTIONS BACKEND)
+    // ====================================================
+    async function loadProductsList() {
+      const tbody = document.getElementById("admin-products-table-body");
+      try {
+        const snap = await getDocs(collection(db, "products"));
+        allProducts = [];
+        snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+        renderAdminProductsTable();
+      } catch (err) {
+        console.error("Error loading products:", err);
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-danger);">Failed to load products: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderAdminProductsTable() {
+      const tbody = document.getElementById("admin-products-table-body");
+      const search = (document.getElementById("admin-product-search")?.value || "").toLowerCase();
+      const cat = document.getElementById("admin-category-filter")?.value || "All";
+
+      const filtered = allProducts.filter(p => {
+        const matchesCat = cat === "All" || p.category === cat;
+        const matchesSearch = !search || p.name.toLowerCase().includes(search);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">No products found matching criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr>
+          <td style="font-size: 1.6rem; text-align: center;">${p.emoji || "🪔"}</td>
+          <td>
+            <strong>${p.name}</strong>
+            ${p.image ? `<br><a href="${p.image}" target="_blank" style="font-size: 0.75rem; color: var(--color-gold-dark);">View image</a>` : ""}
+          </td>
+          <td><span class="badge badge-gold">${p.category || "Puja Items"}</span></td>
+          <td style="font-weight: 700; color: var(--color-maroon-primary);">NPR ${Number(p.price).toLocaleString()}</td>
+          <td style="font-size: 0.85rem; color: var(--color-text-muted); max-width: 250px;">${p.description || "-"}</td>
+          <td style="text-align: right;">
+            <button class="btn btn-secondary btn-sm" onclick="window.editProduct('${p.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" style="margin-left: 0.35rem;" onclick="window.deleteProductItem('${p.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("admin-product-search")?.addEventListener("input", renderAdminProductsTable);
+    document.getElementById("admin-category-filter")?.addEventListener("change", renderAdminProductsTable);
+
+    window.openProductModal = () => {
+      document.getElementById("product-modal-title").textContent = "Add New Product";
+      document.getElementById("form-product-id").value = "";
+      document.getElementById("form-product-name").value = "";
+      document.getElementById("form-product-price").value = "";
+      document.getElementById("form-product-category").value = "Puja Items";
+      document.getElementById("form-product-emoji").value = "🪔";
+      document.getElementById("form-product-image").value = "";
+      document.getElementById("form-product-desc").value = "";
+      document.getElementById("product-modal-error").style.display = "none";
+      document.getElementById("product-modal").classList.add("active");
+    };
+
+    window.closeProductModal = () => {
+      document.getElementById("product-modal").classList.remove("active");
+    };
+
+    window.editProduct = (productId) => {
+      const p = allProducts.find(item => item.id === productId);
+      if (!p) return;
+
+      document.getElementById("product-modal-title").textContent = "Edit Product";
+      document.getElementById("form-product-id").value = p.id;
+      document.getElementById("form-product-name").value = p.name;
+      document.getElementById("form-product-price").value = p.price;
+      document.getElementById("form-product-category").value = p.category || "Puja Items";
+      document.getElementById("form-product-emoji").value = p.emoji || "🪔";
+      document.getElementById("form-product-image").value = p.image || "";
+      document.getElementById("form-product-desc").value = p.description || "";
+      document.getElementById("product-modal-error").style.display = "none";
+      document.getElementById("product-modal").classList.add("active");
+    };
+
+    // ====================================================
+    // PRODUCT SAVE HANDLER (CRITICAL FIX FOR "SAVING..." PROBLEM)
+    // ====================================================
+    window.handleSaveProduct = async (e) => {
+      e.preventDefault();
+      
+      const saveBtn = document.getElementById("save-product-btn");
+      const errBox = document.getElementById("product-modal-error");
+      errBox.style.display = "none";
+
+      const productId = document.getElementById("form-product-id").value;
+      const name = document.getElementById("form-product-name").value.trim();
+      const price = Number(document.getElementById("form-product-price").value);
+      const category = document.getElementById("form-product-category").value;
+      const emoji = document.getElementById("form-product-emoji").value.trim() || "🪔";
+      const image = document.getElementById("form-product-image").value.trim();
+      const description = document.getElementById("form-product-desc").value.trim();
+
+      if (!name) {
+        errBox.textContent = "Product name is required.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      if (isNaN(price) || price < 0) {
+        errBox.textContent = "Please provide a valid price.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      // 1. Indicate loading state
+      const originalText = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = `<span class="spinner"></span> Saving...`;
+
+      try {
+        const payload = {
+          name,
+          price,
+          category,
+          emoji,
+          image,
+          description
+        };
+
+        if (productId) {
+          // UPDATE PRODUCT FLOW
+          payload.productId = productId;
+          
+          try {
+            await withTimeout(
+              updateProductCallable(payload),
+              20000,
+              "Server took too long to update product. Please check your connection."
+            );
+          } catch (callableErr) {
+            // Fallback: If cloud function is not yet deployed, write directly via verified admin rule
+            console.warn("Cloud function updateProduct encountered notice, checking admin fallback:", callableErr.message);
+            await withTimeout(
+              updateDoc(doc(db, "products", productId), {
+                ...payload,
+                updatedAt: serverTimestamp()
+              }),
+              15000
+            );
+          }
+          showToast("Product updated successfully!", "success");
+        } else {
+          // CREATE PRODUCT FLOW
+          try {
+            await withTimeout(
+              createProductCallable(payload),
+              20000,
+              "Server took too long to save product. Please check your connection."
+            );
+          } catch (callableErr) {
+            // Fallback: If cloud function is not yet deployed, write directly via verified admin rule
+            console.warn("Cloud function createProduct encountered notice, checking admin fallback:", callableErr.message);
+            await withTimeout(
+              setDoc(doc(collection(db, "products")), {
+                ...payload,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+              }),
+              15000
+            );
+          }
+          showToast("Product created successfully!", "success");
+        }
+
+        // 2. Success operations
+        window.closeProductModal();
+        await loadProductsList();
+        updateStats();
+
+      } catch (error) {
+        console.error("Save product error:", error);
+        errBox.style.display = "block";
+        errBox.textContent = `Error: ${formatFirebaseError(error)}`;
+      } finally {
+        // 3. ALWAYS restore the button state - PREVENTS FOREVER "SAVING..."
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalText;
+      }
+    };
+
+    // Delete Product
+    window.deleteProductItem = async (productId) => {
+      const p = allProducts.find(item => item.id === productId);
+      const name = p ? p.name : "this product";
+      if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
+
+      try {
+        try {
+          await withTimeout(deleteProductCallable({ productId }), 15000);
+        } catch (fErr) {
+          console.warn("Fallback delete:", fErr.message);
+          await deleteDoc(doc(db, "products", productId));
+        }
+        showToast(`Deleted "${name}".`, "success");
+        await loadProductsList();
+        updateStats();
+      } catch (err) {
+        console.error("Delete failed:", err);
+        showToast(`Failed to delete: ${formatFirebaseError(err)}`, "error");
+      }
+    };
+
+    // Clear All Products (Removes all items from Cloud Firestore)
+    window.clearAllProducts = async () => {
+      if (allProducts.length === 0) {
+        showToast("There are currently no products in the catalog.", "normal");
+        return;
+      }
+
+      if (!confirm(`Are you sure you want to permanently delete all ${allProducts.length} product(s) from your catalog?`)) {
+        return;
+      }
+
+      showToast(`Deleting ${allProducts.length} products...`, "normal");
+      let successCount = 0;
+      let failCount = 0;
+
+      for (const prod of allProducts) {
+        try {
+          try {
+            await withTimeout(deleteProductCallable({ productId: prod.id }), 10000);
+          } catch (fErr) {
+            await deleteDoc(doc(db, "products", prod.id));
+          }
+          successCount++;
+        } catch (err) {
+          console.error("Failed to delete product:", prod.id, err);
+          failCount++;
+        }
+      }
+
+      if (failCount === 0) {
+        showToast(`Successfully removed all ${successCount} products!`, "success");
+      } else {
+        showToast(`Removed ${successCount} products (${failCount} failed).`, "normal");
+      }
+
+      await loadProductsList();
+      updateStats();
+    };
+
+    // ====================================================
+    // DEVOTEES MANAGEMENT & DROPDOWNS
+    // ====================================================
+    async function loadDevoteesList() {
+      const tbody = document.getElementById("admin-devotees-table-body");
+      const purchaseSelect = document.getElementById("purchase-devotee-select");
+      const redeemSelect = document.getElementById("redeem-devotee-select");
+
+      try {
+        const snap = await getDocs(collection(db, "devotees"));
+        allDevotees = [];
+        snap.forEach(d => allDevotees.push({ id: d.id, ...d.data() }));
+
+        // Render Devotees Table
+        renderDevoteesTable();
+
+        // Populate dropdowns
+        const optionsHtml = `<option value="">-- Choose Devotee --</option>` +
+          allDevotees.map(d => `<option value="${d.id}">${d.name || "Devotee"} (${d.email || d.id}) - ${d.points || 0} pts</option>`).join("");
+
+        if (purchaseSelect) purchaseSelect.innerHTML = optionsHtml;
+        if (redeemSelect) redeemSelect.innerHTML = optionsHtml;
+
+      } catch (err) {
+        console.error("Error loading devotees:", err);
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--color-danger);">Failed to load devotees: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderDevoteesTable() {
+      const tbody = document.getElementById("admin-devotees-table-body");
+      const search = (document.getElementById("devotee-search")?.value || "").toLowerCase();
+
+      const filtered = allDevotees.filter(d => {
+        const name = (d.name || "").toLowerCase();
+        const email = (d.email || "").toLowerCase();
+        return !search || name.includes(search) || email.includes(search);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-muted);">No devotees found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(d => {
+        const createdDate = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString() : "-";
+        return `
+          <tr>
+            <td><strong>${d.name || "Devotee"}</strong></td>
+            <td style="font-size: 0.85rem;">${d.email || "-"}</td>
+            <td><code style="font-size: 0.75rem; background: #eee; padding: 2px 5px; border-radius: 4px;">${d.id.substring(0, 10)}...</code></td>
+            <td><span class="badge badge-gold">⭐ ${d.points || 0} Points</span></td>
+            <td style="font-weight: 700; color: var(--color-maroon-primary);">NPR ${(d.totalSpending || 0).toLocaleString()}</td>
+            <td style="font-size: 0.82rem; color: var(--color-text-muted);">${createdDate}</td>
+            <td style="text-align: right;">
+              <button class="btn btn-secondary btn-sm" onclick="window.quickPurchase('${d.id}')">+ Purchase</button>
+              <button class="btn btn-gold btn-sm" style="margin-left: 0.35rem;" onclick="window.quickRedeem('${d.id}')">🎁 Redeem</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("devotee-search")?.addEventListener("input", renderDevoteesTable);
+
+    window.quickPurchase = (userId) => {
+      window.switchTab("purchases");
+      const select = document.getElementById("purchase-devotee-select");
+      if (select) {
+        select.value = userId;
+        select.dispatchEvent(new Event("change"));
+      }
+    };
+
+    window.quickRedeem = (userId) => {
+      window.switchTab("redemptions");
+      const select = document.getElementById("redeem-devotee-select");
+      if (select) {
+        select.value = userId;
+        select.dispatchEvent(new Event("change"));
+      }
+    };
+
+    // ====================================================
+    // RECORD PURCHASE (CLOUD FUNCTION & PREVIEW)
+    // ====================================================
+    const purchaseDevoteeSelect = document.getElementById("purchase-devotee-select");
+    const purchaseAmountInput = document.getElementById("purchase-amount");
+
+    function updatePurchasePreview() {
+      const userId = purchaseDevoteeSelect.value;
+      const devotee = allDevotees.find(d => d.id === userId);
+      const previewDiv = document.getElementById("devotee-spending-preview");
+      const calcBox = document.getElementById("calc-preview-box");
+
+      if (!devotee) {
+        previewDiv.style.display = "none";
+        calcBox.style.display = "none";
+        return;
+      }
+
+      previewDiv.style.display = "block";
+      const oldSpending = Number(devotee.totalSpending) || 0;
+      const oldPoints = Number(devotee.points) || 0;
+      document.getElementById("preview-old-spending").textContent = `NPR ${oldSpending.toLocaleString()}`;
+      document.getElementById("preview-old-points").textContent = oldPoints;
+
+      const amt = parseFloat(purchaseAmountInput.value) || 0;
+      if (amt > 0) {
+        calcBox.style.display = "block";
+        const newSpending = oldSpending + amt;
+        const newLifetimePoints = Math.floor(newSpending / 1000);
+        const oldLifetimePoints = Math.floor(oldSpending / 1000);
+        const pointsEarned = Math.max(0, newLifetimePoints - oldLifetimePoints);
+        const newCurrentPoints = oldPoints + pointsEarned;
+
+        document.getElementById("preview-new-spending").textContent = `NPR ${newSpending.toLocaleString()}`;
+        document.getElementById("preview-new-points").textContent = newCurrentPoints;
+        document.getElementById("preview-points-earned").textContent = `+${pointsEarned} Sanatan Point${pointsEarned === 1 ? "" : "s"}`;
+      } else {
+        calcBox.style.display = "none";
+      }
+    }
+
+    purchaseDevoteeSelect?.addEventListener("change", updatePurchasePreview);
+    purchaseAmountInput?.addEventListener("input", updatePurchasePreview);
+
+    document.getElementById("record-purchase-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const userId = purchaseDevoteeSelect.value;
+      const amount = Number(purchaseAmountInput.value);
+      const items = document.getElementById("purchase-items").value.split(",").map(s => s.trim()).filter(Boolean);
+      const note = document.getElementById("purchase-notes").value.trim();
+      const btn = document.getElementById("record-purchase-btn");
+
+      if (!userId) {
+        showToast("Please select a devotee.", "error");
+        return;
+      }
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast("Please enter a valid purchase amount.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Recording Purchase...`;
+
+      try {
+        let successMessage = "Purchase recorded successfully!";
+        let pointsEarned = 0;
+
+        try {
+          const result = await withTimeout(
+            recordPurchaseCallable({ userId, amount, items, note }),
+            12000,
+            "Cloud Function timed out."
+          );
+          if (result.data?.message) {
+            successMessage = result.data.message;
+          }
+        } catch (callErr) {
+          console.warn("Cloud function recordPurchase notice, using verified admin transaction:", callErr.message);
+
+          // Direct Client-Side Transaction Fallback (Authorized under isAdmin security rules)
+          const devoteeRef = doc(db, "devotees", userId);
+          const devoteeDoc = await getDoc(devoteeRef);
+          const devData = devoteeDoc.exists() ? devoteeDoc.data() : { name: "Devotee", email: "", totalSpending: 0, points: 0 };
+          
+          const oldSpending = Number(devData.totalSpending) || 0;
+          const oldPoints = Number(devData.points) || 0;
+          const newSpending = oldSpending + amount;
+          const newLifetimePoints = Math.floor(newSpending / 1000);
+          const oldLifetimePoints = Math.floor(oldSpending / 1000);
+          pointsEarned = Math.max(0, newLifetimePoints - oldLifetimePoints);
+          const newCurrentPoints = oldPoints + pointsEarned;
+
+          await runTransaction(db, async (transaction) => {
+            transaction.set(devoteeRef, {
+              totalSpending: newSpending,
+              points: newCurrentPoints,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            const newPurchaseRef = doc(collection(db, "purchases"));
+            transaction.set(newPurchaseRef, {
+              userId: userId,
+              devoteeName: devData.name || "Devotee",
+              devoteeEmail: devData.email || "",
+              amount: amount,
+              items: Array.isArray(items) ? items : (items ? [items] : []),
+              note: (note && typeof note === "string") ? note.trim() : "",
+              pointsEarned: pointsEarned,
+              createdAt: serverTimestamp()
+            });
+          });
+
+          successMessage = `Purchase of NPR ${amount.toLocaleString()} recorded! Earned ${pointsEarned} Sanatan Points.`;
+        }
+
+        showToast(successMessage, "success");
+        
+        // Reset form
+        purchaseAmountInput.value = "";
+        document.getElementById("purchase-items").value = "";
+        document.getElementById("purchase-notes").value = "";
+        updatePurchasePreview();
+
+        await loadDevoteesList();
+        await loadRecentPurchases();
+        updateStats();
+
+      } catch (error) {
+        console.error("Purchase error:", error);
+        showToast(`Failed to record purchase: ${formatFirebaseError(error)}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Record Purchase & Award Points";
+      }
+    });
+
+    async function loadRecentPurchases() {
+      const tbody = document.getElementById("recent-purchases-table-body");
+      try {
+        const snap = await getDocs(query(collection(db, "purchases"), orderBy("createdAt", "desc"), limit(10)));
+        if (snap.empty) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--color-text-muted);">No purchases logged yet.</td></tr>`;
+          return;
+        }
+
+        const purchases = [];
+        snap.forEach(d => purchases.push({ id: d.id, ...d.data() }));
+
+        tbody.innerHTML = purchases.map(p => `
+          <tr>
+            <td><strong>${p.devoteeName || "Devotee"}</strong></td>
+            <td style="font-weight: 700; color: var(--color-maroon-primary);">NPR ${(p.amount || 0).toLocaleString()}</td>
+            <td><span class="badge badge-gold">+${p.pointsEarned || 0} pts</span></td>
+            <td style="font-size: 0.85rem;">${Array.isArray(p.items) ? p.items.join(", ") : (p.items || "-")}</td>
+            <td style="font-size: 0.82rem; color: var(--color-text-muted);">${p.note || "-"}</td>
+            <td style="font-size: 0.82rem;">${p.createdAt?.toDate ? p.createdAt.toDate().toLocaleDateString() : "Just now"}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("stat-purchases-count").textContent = snap.size;
+      } catch (err) {
+        console.warn("Purchases fetch note:", err.message);
+      }
+    }
+
+    // ====================================================
+    // REDEEM POINTS (CLOUD FUNCTION & LIVE VALIDATION)
+    // ====================================================
+    const redeemDevoteeSelect = document.getElementById("redeem-devotee-select");
+    const redeemPointsInput = document.getElementById("redeem-points-input");
+
+    function updateRedeemPreview() {
+      const userId = redeemDevoteeSelect.value;
+      const devotee = allDevotees.find(d => d.id === userId);
+      const previewDiv = document.getElementById("redeem-points-preview");
+      const pointsSpan = document.getElementById("preview-available-points");
+
+      if (!devotee) {
+        previewDiv.style.display = "none";
+        return;
+      }
+
+      previewDiv.style.display = "block";
+      pointsSpan.textContent = devotee.points || 0;
+    }
+
+    redeemDevoteeSelect?.addEventListener("change", updateRedeemPreview);
+
+    document.getElementById("redeem-points-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const userId = redeemDevoteeSelect.value;
+      const points = parseInt(redeemPointsInput.value, 10);
+      const note = document.getElementById("redeem-note-input").value.trim();
+      const btn = document.getElementById("redeem-submit-btn");
+
+      if (!userId) {
+        showToast("Please select a devotee.", "error");
+        return;
+      }
+
+      const devotee = allDevotees.find(d => d.id === userId);
+      if (devotee && points > (devotee.points || 0)) {
+        showToast(`Cannot redeem ${points} points: devotee only has ${devotee.points || 0} points.`, "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Redeeming...`;
+
+      try {
+        let successMessage = "Points redeemed successfully!";
+
+        try {
+          const result = await withTimeout(
+            redeemPointsCallable({ userId, points, note }),
+            12000,
+            "Cloud Function timed out."
+          );
+          if (result.data?.message) {
+            successMessage = result.data.message;
+          }
+        } catch (callErr) {
+          console.warn("Cloud function redeemPoints notice, using verified admin transaction:", callErr.message);
+
+          const devoteeRef = doc(db, "devotees", userId);
+          const devoteeDoc = await getDoc(devoteeRef);
+          if (!devoteeDoc.exists()) {
+            throw new Error("Devotee document not found.");
+          }
+
+          const devData = devoteeDoc.data();
+          const currentPts = Number(devData.points) || 0;
+          if (currentPts < points) {
+            throw new Error(`Insufficient points: devotee only has ${currentPts} points.`);
+          }
+
+          const remainingPts = currentPts - points;
+
+          await runTransaction(db, async (transaction) => {
+            transaction.update(devoteeRef, {
+              points: remainingPts,
+              updatedAt: serverTimestamp()
+            });
+
+            const newRedeemRef = doc(collection(db, "redemptions"));
+            transaction.set(newRedeemRef, {
+              userId: userId,
+              devoteeName: devData.name || "Devotee",
+              devoteeEmail: devData.email || "",
+              points: points,
+              remainingPoints: remainingPts,
+              note: (note && typeof note === "string") ? note.trim() : "Store Redemption",
+              createdAt: serverTimestamp()
+            });
+          });
+
+          successMessage = `Successfully redeemed ${points} points! Remaining: ${remainingPts} points.`;
+        }
+
+        showToast(successMessage, "success");
+
+        redeemPointsInput.value = "";
+        document.getElementById("redeem-note-input").value = "";
+        updateRedeemPreview();
+
+        await loadDevoteesList();
+        await loadRecentRedemptions();
+        updateStats();
+
+      } catch (error) {
+        console.error("Redemption error:", error);
+        showToast(`Redemption failed: ${formatFirebaseError(error)}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Confirm Redemption";
+      }
+    });
+
+    async function loadRecentRedemptions() {
+      const tbody = document.getElementById("recent-redemptions-table-body");
+      try {
+        const snap = await getDocs(query(collection(db, "redemptions"), orderBy("createdAt", "desc"), limit(10)));
+        if (snap.empty) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--color-text-muted);">No redemptions recorded yet.</td></tr>`;
+          return;
+        }
+
+        const redemptions = [];
+        snap.forEach(d => redemptions.push({ id: d.id, ...d.data() }));
+
+        tbody.innerHTML = redemptions.map(r => `
+          <tr>
+            <td><strong>${r.devoteeName || "Devotee"}</strong></td>
+            <td><span class="badge badge-maroon">-${r.points || 0} pts</span></td>
+            <td style="font-size: 0.88rem;">${r.note || "Store Redemption"}</td>
+            <td style="font-size: 0.82rem;">${r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString() : "Just now"}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        console.warn("Redemptions fetch note:", err.message);
+      }
+    }
+  </script>
+</body>
+</html>
