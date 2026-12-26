@@ -25,7 +25,13 @@ function requireAdmin(request) {
     );
   }
 
-  if (request.auth.token.admin !== true) {
+  const t = request.auth.token;
+  const verifiedAdminEmail = t.email_verified === true && [
+    "richest14y@gmail.com",
+    "pratikis3rd@gmail.com",
+    "pujasamagrisanatan@gmail.com",
+  ].includes(String(t.email || "").toLowerCase());
+  if (t.admin !== true && !verifiedAdminEmail && request.auth.uid !== "WWG6yr4SI0ZZ8JdzBMTRy0o1gyb2") {
     throw new HttpsError(
       "permission-denied",
       "Access denied. Administrator privileges are required for this action."

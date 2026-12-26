@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Admin Dashboard | Sanatan Puja Samagri Bhandar</title>
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="Administration portal for Sanatan Puja Samagri Bhandar. Product manager, devotee loyalty, purchase records, and redemptions." />
   <meta name="google-site-verification" content="google2ca9ad2ff25c3757" />
   
@@ -658,7 +659,7 @@
       const toast = document.createElement("div");
       toast.className = `toast ${type === "error" ? "toast-error" : type === "success" ? "toast-success" : ""}`;
       const icon = type === "error" ? "❌" : type === "success" ? "✅" : "🪔";
-      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+      toast.innerHTML = `<span>${icon}</span><span>${esc(message)}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -709,7 +710,7 @@
         return "Cloud Function not found or not yet deployed.";
       }
       if (code === "functions/internal" || code === "internal" || msg.includes("internal")) {
-        return "Internal server processing error. Direct database transaction will be used.";
+        return "Internal server error. Check the history before trying again.";
       }
       if (code === "functions/unavailable" || code === "unavailable") {
         return "Firebase functions service temporarily unavailable.";
@@ -720,6 +721,9 @@
     // ====================================================
     // AUTHENTICATION & ADMIN CLAIM VERIFICATION
     // ====================================================
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
     onAuthStateChanged(auth, async (user) => {
       const loginView = document.getElementById("login-view");
       const authView = document.getElementById("admin-authenticated-view");
@@ -904,7 +908,7 @@
         renderAdminProductsTable();
       } catch (err) {
         console.error("Error loading products:", err);
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-danger);">Failed to load products: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-danger);">Failed to load products: ${esc(err.message)}</td></tr>`;
       }
     }
 
@@ -926,14 +930,14 @@
 
       tbody.innerHTML = filtered.map(p => `
         <tr>
-          <td style="font-size: 1.6rem; text-align: center;">${p.emoji || "🪔"}</td>
+          <td style="font-size: 1.6rem; text-align: center;">${esc(p.emoji || "🪔")}</td>
           <td>
-            <strong>${p.name}</strong>
-            ${p.image ? `<br><a href="${p.image}" target="_blank" style="font-size: 0.75rem; color: var(--color-gold-dark);">View image</a>` : ""}
+            <strong>${esc(p.name)}</strong>
+            ${p.image ? `<br><a href="${esc(p.image)}" target="_blank" style="font-size: 0.75rem; color: var(--color-gold-dark);">View image</a>` : ""}
           </td>
-          <td><span class="badge badge-gold">${p.category || "Puja Items"}</span></td>
+          <td><span class="badge badge-gold">${esc(p.category || "Puja Items")}</span></td>
           <td style="font-weight: 700; color: var(--color-maroon-primary);">NPR ${Number(p.price).toLocaleString()}</td>
-          <td style="font-size: 0.85rem; color: var(--color-text-muted); max-width: 250px;">${p.description || "-"}</td>
+          <td style="font-size: 0.85rem; color: var(--color-text-muted); max-width: 250px;">${esc(p.description || "-")}</td>
           <td style="text-align: right;">
             <button class="btn btn-secondary btn-sm" onclick="window.editProduct('${p.id}')">Edit</button>
             <button class="btn btn-danger btn-sm" style="margin-left: 0.35rem;" onclick="window.deleteProductItem('${p.id}')">Delete</button>
@@ -1163,14 +1167,14 @@
 
         // Populate dropdowns
         const optionsHtml = `<option value="">-- Choose Devotee --</option>` +
-          allDevotees.map(d => `<option value="${d.id}">${d.name || "Devotee"} (${d.email || d.id}) - ${d.points || 0} pts</option>`).join("");
+          allDevotees.map(d => `<option value="${d.id}">${esc(d.name || "Devotee")} (${esc(d.email || d.id)}) - ${d.points || 0} pts</option>`).join("");
 
         if (purchaseSelect) purchaseSelect.innerHTML = optionsHtml;
         if (redeemSelect) redeemSelect.innerHTML = optionsHtml;
 
       } catch (err) {
         console.error("Error loading devotees:", err);
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--color-danger);">Failed to load devotees: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--color-danger);">Failed to load devotees: ${esc(err.message)}</td></tr>`;
       }
     }
 
@@ -1193,8 +1197,8 @@
         const createdDate = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString() : "-";
         return `
           <tr>
-            <td><strong>${d.name || "Devotee"}</strong></td>
-            <td style="font-size: 0.85rem;">${d.email || "-"}</td>
+            <td><strong>${esc(d.name || "Devotee")}</strong></td>
+            <td style="font-size: 0.85rem;">${esc(d.email || "-")}</td>
             <td><code style="font-size: 0.75rem; background: #eee; padding: 2px 5px; border-radius: 4px;">${d.id.substring(0, 10)}...</code></td>
             <td><span class="badge badge-gold">⭐ ${d.points || 0} Points</span></td>
             <td style="font-weight: 700; color: var(--color-maroon-primary);">NPR ${(d.totalSpending || 0).toLocaleString()}</td>
@@ -1297,53 +1301,12 @@
         let successMessage = "Purchase recorded successfully!";
         let pointsEarned = 0;
 
-        try {
-          const result = await withTimeout(
-            recordPurchaseCallable({ userId, amount, items, note }),
-            12000,
-            "Cloud Function timed out."
-          );
-          if (result.data?.message) {
-            successMessage = result.data.message;
-          }
-        } catch (callErr) {
-          console.warn("Cloud function recordPurchase notice, using verified admin transaction:", callErr.message);
-
-          // Direct Client-Side Transaction Fallback (Authorized under isAdmin security rules)
-          const devoteeRef = doc(db, "devotees", userId);
-          const devoteeDoc = await getDoc(devoteeRef);
-          const devData = devoteeDoc.exists() ? devoteeDoc.data() : { name: "Devotee", email: "", totalSpending: 0, points: 0 };
-          
-          const oldSpending = Number(devData.totalSpending) || 0;
-          const oldPoints = Number(devData.points) || 0;
-          const newSpending = oldSpending + amount;
-          const newLifetimePoints = Math.floor(newSpending / 1000);
-          const oldLifetimePoints = Math.floor(oldSpending / 1000);
-          pointsEarned = Math.max(0, newLifetimePoints - oldLifetimePoints);
-          const newCurrentPoints = oldPoints + pointsEarned;
-
-          await runTransaction(db, async (transaction) => {
-            transaction.set(devoteeRef, {
-              totalSpending: newSpending,
-              points: newCurrentPoints,
-              updatedAt: serverTimestamp()
-            }, { merge: true });
-
-            const newPurchaseRef = doc(collection(db, "purchases"));
-            transaction.set(newPurchaseRef, {
-              userId: userId,
-              devoteeName: devData.name || "Devotee",
-              devoteeEmail: devData.email || "",
-              amount: amount,
-              items: Array.isArray(items) ? items : (items ? [items] : []),
-              note: (note && typeof note === "string") ? note.trim() : "",
-              pointsEarned: pointsEarned,
-              createdAt: serverTimestamp()
-            });
-          });
-
-          successMessage = `Purchase of NPR ${amount.toLocaleString()} recorded! Earned ${pointsEarned} Sanatan Points.`;
-        }
+        const result = await withTimeout(
+          recordPurchaseCallable({ userId, amount, items, note }),
+          30000,
+          "No reply yet. It may still have been saved: check the history before trying again."
+        );
+        if (result.data?.message) successMessage = result.data.message;
 
         showToast(successMessage, "success");
         
@@ -1380,11 +1343,11 @@
 
         tbody.innerHTML = purchases.map(p => `
           <tr>
-            <td><strong>${p.devoteeName || "Devotee"}</strong></td>
+            <td><strong>${esc(p.devoteeName || "Devotee")}</strong></td>
             <td style="font-weight: 700; color: var(--color-maroon-primary);">NPR ${(p.amount || 0).toLocaleString()}</td>
             <td><span class="badge badge-gold">+${p.pointsEarned || 0} pts</span></td>
-            <td style="font-size: 0.85rem;">${Array.isArray(p.items) ? p.items.join(", ") : (p.items || "-")}</td>
-            <td style="font-size: 0.82rem; color: var(--color-text-muted);">${p.note || "-"}</td>
+            <td style="font-size: 0.85rem;">${esc(Array.isArray(p.items) ? p.items.join(", ") : (p.items || "-"))}</td>
+            <td style="font-size: 0.82rem; color: var(--color-text-muted);">${esc(p.note || "-")}</td>
             <td style="font-size: 0.82rem;">${p.createdAt?.toDate ? p.createdAt.toDate().toLocaleDateString() : "Just now"}</td>
           </tr>
         `).join("");
@@ -1442,52 +1405,12 @@
       try {
         let successMessage = "Points redeemed successfully!";
 
-        try {
-          const result = await withTimeout(
-            redeemPointsCallable({ userId, points, note }),
-            12000,
-            "Cloud Function timed out."
-          );
-          if (result.data?.message) {
-            successMessage = result.data.message;
-          }
-        } catch (callErr) {
-          console.warn("Cloud function redeemPoints notice, using verified admin transaction:", callErr.message);
-
-          const devoteeRef = doc(db, "devotees", userId);
-          const devoteeDoc = await getDoc(devoteeRef);
-          if (!devoteeDoc.exists()) {
-            throw new Error("Devotee document not found.");
-          }
-
-          const devData = devoteeDoc.data();
-          const currentPts = Number(devData.points) || 0;
-          if (currentPts < points) {
-            throw new Error(`Insufficient points: devotee only has ${currentPts} points.`);
-          }
-
-          const remainingPts = currentPts - points;
-
-          await runTransaction(db, async (transaction) => {
-            transaction.update(devoteeRef, {
-              points: remainingPts,
-              updatedAt: serverTimestamp()
-            });
-
-            const newRedeemRef = doc(collection(db, "redemptions"));
-            transaction.set(newRedeemRef, {
-              userId: userId,
-              devoteeName: devData.name || "Devotee",
-              devoteeEmail: devData.email || "",
-              points: points,
-              remainingPoints: remainingPts,
-              note: (note && typeof note === "string") ? note.trim() : "Store Redemption",
-              createdAt: serverTimestamp()
-            });
-          });
-
-          successMessage = `Successfully redeemed ${points} points! Remaining: ${remainingPts} points.`;
-        }
+        const result = await withTimeout(
+          redeemPointsCallable({ userId, points, note }),
+          30000,
+          "No reply yet. It may still have been saved: check the history before trying again."
+        );
+        if (result.data?.message) successMessage = result.data.message;
 
         showToast(successMessage, "success");
 
@@ -1522,9 +1445,9 @@
 
         tbody.innerHTML = redemptions.map(r => `
           <tr>
-            <td><strong>${r.devoteeName || "Devotee"}</strong></td>
+            <td><strong>${esc(r.devoteeName || "Devotee")}</strong></td>
             <td><span class="badge badge-maroon">-${r.points || 0} pts</span></td>
-            <td style="font-size: 0.88rem;">${r.note || "Store Redemption"}</td>
+            <td style="font-size: 0.88rem;">${esc(r.note || "Store Redemption")}</td>
             <td style="font-size: 0.82rem;">${r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString() : "Just now"}</td>
           </tr>
         `).join("");

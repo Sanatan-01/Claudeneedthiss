@@ -16,24 +16,14 @@
     }
   ],
   "hosting": {
-    "public": ".",
+    "public": "dist",
+    "predeploy": [
+      "npm run build"
+    ],
     "ignore": [
       "firebase.json",
-      ".firebaserc",
-      "firestore.rules",
-      "serviceAccountKey.json",
-      "make-admin.js",
-      "functions/**",
-      "node_modules/**",
-      ".firebase/**",
-      ".git/**",
-      "package.json",
-      "package-lock.json",
-      "tsconfig.json",
-      "vite.config.ts",
-      "src/**",
-      "metadata.json",
-      ".env*"
+      "**/.*",
+      "**/node_modules/**"
     ]
   }
 }

@@ -167,14 +167,17 @@ window.handleLogoTap = (e) => {
   window.navigateToPage('home');
 };
 
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 export function isUserAdmin(user) {
   if (!user || !user.email) return false;
   const emailLower = user.email.toLowerCase();
   return (
     emailLower === "pratikis3rd@gmail.com" ||
     emailLower === "pujasamagrisanatan@gmail.com" ||
-    emailLower === "richest14y@gmail.com" ||
-    emailLower.startsWith("admin")
+    emailLower === "richest14y@gmail.com"
   );
 }
 
@@ -189,7 +192,7 @@ export function showToast(message, type = "normal") {
   toast.className = `toast ${type === "error" ? "toast-error" : type === "success" ? "toast-success" : ""}`;
   
   const icon = type === "error" ? "❌" : type === "success" ? "✅" : "🪔";
-  toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+  toast.innerHTML = `<span>${icon}</span><span>${esc(message)}</span>`;
 
   container.appendChild(toast);
 
@@ -260,9 +263,9 @@ export function renderProducts() {
 
   grid.innerHTML = filtered.map((item) => {
     const visual = item.image 
-      ? `<img src="${item.image}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-         <span class="product-emoji" style="display:none;">${item.emoji || "🪔"}</span>`
-      : `<span class="product-emoji">${item.emoji || "🪔"}</span>`;
+      ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+         <span class="product-emoji" style="display:none;">${esc(item.emoji || "🪔")}</span>`
+      : `<span class="product-emoji">${esc(item.emoji || "🪔")}</span>`;
 
     return `
       <div class="product-card">
@@ -270,9 +273,9 @@ export function renderProducts() {
           ${visual}
         </div>
         <div class="product-card-body">
-          <div class="product-category-tag">${item.category || "Puja Items"}</div>
-          <h3 class="product-title">${item.name}</h3>
-          <p class="product-desc">${item.description || "Authentic devotional item for worship and rituals."}</p>
+          <div class="product-category-tag">${esc(item.category || "Puja Items")}</div>
+          <h3 class="product-title">${esc(item.name)}</h3>
+          <p class="product-desc">${esc(item.description || "Authentic devotional item for worship and rituals.")}</p>
           <div class="product-pricing-action">
             <div class="product-price">NPR ${Number(item.price).toLocaleString()}</div>
             <button class="btn btn-primary btn-sm add-cart-btn" data-id="${item.id}" onclick="window.addToCart('${item.id}')">
@@ -388,22 +391,22 @@ export function renderCartPage() {
 
   container.innerHTML = cart.map((item) => {
     const thumb = item.image 
-      ? `<img src="${item.image}" alt="${item.name}" class="cart-item-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-         <div class="cart-item-img" style="display:none; align-items:center; justify-content:center; font-size:1.6rem;">${item.emoji || "🪔"}</div>`
-      : `<div class="cart-item-img" style="display:flex; align-items:center; justify-content:center; font-size:1.6rem;">${item.emoji || "🪔"}</div>`;
+      ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="cart-item-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+         <div class="cart-item-img" style="display:none; align-items:center; justify-content:center; font-size:1.6rem;">${esc(item.emoji || "🪔")}</div>`
+      : `<div class="cart-item-img" style="display:flex; align-items:center; justify-content:center; font-size:1.6rem;">${esc(item.emoji || "🪔")}</div>`;
 
     return `
       <div class="cart-item" style="padding: 1rem 0;">
         ${thumb}
         <div class="cart-item-details">
-          <strong style="font-size: 1rem;">${item.name}</strong>
+          <strong style="font-size: 1rem;">${esc(item.name)}</strong>
           <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.15rem;">
-            NPR ${item.price.toLocaleString()} each • <span style="color: var(--gold-dark);">${item.category || "Samagri"}</span>
+            NPR ${item.price.toLocaleString()} each • <span style="color: var(--gold-dark);">${esc(item.category || "Samagri")}</span>
           </div>
         </div>
         <div class="cart-item-qty-controls">
           <button class="qty-btn" onclick="window.changeCartQty('${item.id}', -1)" title="Decrease quantity">-</button>
-          <span style="font-weight: 700; min-width: 22px; text-align: center; font-size: 0.95rem;">${item.quantity}</span>
+          <span style="font-weight: 700; min-width: 22px; text-align: center; font-size: 0.95rem;">${esc(item.quantity)}</span>
           <button class="qty-btn" onclick="window.changeCartQty('${item.id}', 1)" title="Increase quantity">+</button>
         </div>
         <div style="font-weight: 700; font-size: 1rem; min-width: 70px; text-align: right; color: var(--crimson);">
@@ -644,20 +647,20 @@ export function renderCartDrawer() {
 
   container.innerHTML = cart.map((item) => {
     const thumb = item.image 
-      ? `<img src="${item.image}" alt="${item.name}" class="cart-item-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-         <div class="cart-item-img" style="display:none; align-items:center; justify-content:center; font-size:1.5rem;">${item.emoji || "🪔"}</div>`
-      : `<div class="cart-item-img" style="display:flex; align-items:center; justify-content:center; font-size:1.5rem;">${item.emoji || "🪔"}</div>`;
+      ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="cart-item-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+         <div class="cart-item-img" style="display:none; align-items:center; justify-content:center; font-size:1.5rem;">${esc(item.emoji || "🪔")}</div>`
+      : `<div class="cart-item-img" style="display:flex; align-items:center; justify-content:center; font-size:1.5rem;">${esc(item.emoji || "🪔")}</div>`;
 
     return `
       <div class="cart-item">
         ${thumb}
         <div class="cart-item-details">
-          <strong>${item.name}</strong>
+          <strong>${esc(item.name)}</strong>
           <div style="font-size: 0.8rem; color: var(--text-muted);">NPR ${item.price} each</div>
         </div>
         <div class="cart-item-qty-controls">
           <button class="qty-btn" onclick="window.changeCartQty('${item.id}', -1)" title="Decrease">-</button>
-          <span style="font-weight: 600; min-width: 18px; text-align: center; font-size: 0.9rem;">${item.quantity}</span>
+          <span style="font-weight: 600; min-width: 18px; text-align: center; font-size: 0.9rem;">${esc(item.quantity)}</span>
           <button class="qty-btn" onclick="window.changeCartQty('${item.id}', 1)" title="Increase">+</button>
         </div>
         <div style="font-weight: 700; font-size: 0.92rem; min-width: 60px; text-align: right; color: var(--crimson);">
@@ -918,8 +921,8 @@ function updateDevoteeUI(profile) {
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
           <div>
             <div class="badge badge-gold" style="margin-bottom: 0.5rem;">Sanatan Devotee Member</div>
-            <h3 style="color: #ffffff; font-size: 1.4rem;">${profile.name || "Devotee"}</h3>
-            <p style="color: #e3d3c4; font-size: 0.9rem;">Email: ${profile.email}</p>
+            <h3 style="color: #ffffff; font-size: 1.4rem;">${esc(profile.name || "Devotee")}</h3>
+            <p style="color: #e3d3c4; font-size: 0.9rem;">Email: ${esc(profile.email)}</p>
           </div>
           <div style="text-align: right; background: rgba(0,0,0,0.25); padding: 0.75rem 1.25rem; border-radius: var(--radius-md); border: 1px solid rgba(212, 167, 55, 0.4);">
             <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-gold-light); font-weight: 700;">Available Points</div>
@@ -1092,7 +1095,7 @@ export function renderAccountPage() {
             <span style="font-weight: 700; color: var(--crimson-dark); font-size: 0.9rem;">
               Order #${orders.length - idx} • ${new Date(ord.createdAt).toLocaleDateString()}
             </span>
-            <span class="badge badge-gold" style="font-size: 0.72rem;">${ord.status || "Submitted"}</span>
+            <span class="badge badge-gold" style="font-size: 0.72rem;">${esc(ord.status || "Submitted")}</span>
           </div>
           <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.35rem;">
             ${(ord.items || []).map(i => `${i.name} (${i.quantity}x)`).join(", ")}
@@ -1124,8 +1127,8 @@ export function renderAccountPage() {
         </div>
         <div style="flex: 1; min-width: 200px;">
           <div class="badge badge-gold" style="margin-bottom: 0.4rem;">Sanatan Devotee Member</div>
-          <h2 id="acc-page-display-name" style="color: #ffffff; font-size: 1.5rem; margin-bottom: 0.2rem;">${displayName}</h2>
-          <p style="color: #ecd9c7; font-size: 0.88rem;">${email}</p>
+          <h2 id="acc-page-display-name" style="color: #ffffff; font-size: 1.5rem; margin-bottom: 0.2rem;">${esc(displayName)}</h2>
+          <p style="color: #ecd9c7; font-size: 0.88rem;">${esc(email)}</p>
         </div>
         <div style="text-align: right; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--gold-dark); border-radius: var(--radius-sm); padding: 0.75rem 1.25rem;">
           <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--gold-light); font-weight: 700;">Sanatan Points</div>
@@ -1153,7 +1156,7 @@ export function renderAccountPage() {
             type="text" 
             id="acc-edit-name" 
             class="form-control" 
-            value="${displayName}" 
+            value="${esc(displayName)}" 
             required 
             placeholder="Enter your full name" 
           />
@@ -1166,7 +1169,7 @@ export function renderAccountPage() {
               type="tel" 
               id="acc-edit-phone" 
               class="form-control" 
-              value="${phone}" 
+              value="${esc(phone)}" 
               placeholder="98XXXXXXXX" 
             />
           </div>
@@ -1177,7 +1180,7 @@ export function renderAccountPage() {
               type="text" 
               id="acc-edit-address" 
               class="form-control" 
-              value="${address}" 
+              value="${esc(address)}" 
               placeholder="Sunwal, Bhumahi, or street address" 
             />
           </div>

@@ -11,7 +11,7 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         ('admin' in request.auth.token && request.auth.token.admin == true) ||
-        (request.auth.token.email != null && (
+        (request.auth.token.email != null && request.auth.token.email_verified == true && (
           request.auth.token.email.lower() == 'richest14y@gmail.com' ||
           request.auth.token.email.lower() == 'pratikis3rd@gmail.com' ||
           request.auth.token.email.lower() == 'pujasamagrisanatan@gmail.com'
@@ -39,7 +39,9 @@ service cloud.firestore {
         (!request.resource.data.keys().hasAny(['points', 'totalSpending']) ||
          (request.resource.data.get('points', 0) == 0 && request.resource.data.get('totalSpending', 0) == 0)))
         || isAdmin();
-      allow update: if isOwner(userId) || isAdmin();
+      allow update: if isAdmin() || (isOwner(userId) &&
+        !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['points', 'totalSpending', 'uid']));
       allow delete: if isAdmin();
     }
 
